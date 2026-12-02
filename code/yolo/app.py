@@ -29,11 +29,17 @@ def fmt(v):
 # ── 사이드바 ─────────────────────────────────────────
 with st.sidebar:
     st.header("판정 기준")
-    st.markdown(
-        f"- 점수 **≥ {C.AI_THRESHOLD}** → 🔴 {C.LABEL_AI}\n"
-        f"- **{C.NORMAL_THRESHOLD} < 점수 < {C.AI_THRESHOLD}** → 🟠 {C.LABEL_SUSPECT}\n"
-        f"- 점수 **≤ {C.NORMAL_THRESHOLD}** → 🟢 {C.LABEL_NORMAL}"
-    )
+    if C.AI_THRESHOLD is None:
+        st.markdown(
+            f"- **{C.NORMAL_THRESHOLD} ≤ 점수 ≤ 1.0** → 🟠 {C.LABEL_SUSPECT}\n"
+            f"- 점수 **< {C.NORMAL_THRESHOLD}** → 🟢 {C.LABEL_NORMAL}"
+        )
+    else:
+        st.markdown(
+            f"- 점수 **≥ {C.AI_THRESHOLD}** → 🔴 {C.LABEL_AI}\n"
+            f"- **{C.NORMAL_THRESHOLD} ≤ 점수 < {C.AI_THRESHOLD}** → 🟠 {C.LABEL_SUSPECT}\n"
+            f"- 점수 **< {C.NORMAL_THRESHOLD}** → 🟢 {C.LABEL_NORMAL}"
+        )
     if not C.DET_WEIGHTS.exists():
         st.error(f"탐지 모델이 없습니다: {C.DET_WEIGHTS}\n\ntrain.py 를 먼저 실행하세요.")
         st.stop()
