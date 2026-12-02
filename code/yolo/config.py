@@ -24,9 +24,9 @@ CLS_AI, CLS_LENS, CLS_NORMAL, CLS_NONE = 0, 1, 2, 3
 GLASSES_CLASSES = (CLS_AI, CLS_NORMAL)
 
 # ── 최종 판정 임계값 (요구사항) ───────────────────────
-AI_THRESHOLD = 0.8       # 점수 >= 0.8  → AI 안경
-NORMAL_THRESHOLD = 0.5   # 점수 <= 0.5  → AI 안경 아님
-                         # 0.5 < 점수 < 0.8 → AI 안경 의심
+AI_THRESHOLD = None      # None: "AI 안경" 확정 판정을 쓰지 않음 (예전 값 0.8)
+NORMAL_THRESHOLD = 0.6   # 점수 < 0.6 (0.59 이하) → AI 안경 아님
+                         # 0.6 <= 점수 <= 1.0 → AI 안경 의심
 
 LABEL_AI = "AI 안경"
 LABEL_SUSPECT = "AI 안경 의심"
@@ -38,9 +38,9 @@ def verdict(score):
     """통합 점수 → 최종 판정 문자열."""
     if score is None:
         return LABEL_RETAKE
-    if score >= AI_THRESHOLD:
+    if AI_THRESHOLD is not None and score >= AI_THRESHOLD:
         return LABEL_AI
-    if score <= NORMAL_THRESHOLD:
+    if score < NORMAL_THRESHOLD:
         return LABEL_NORMAL
     return LABEL_SUSPECT
 

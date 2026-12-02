@@ -87,13 +87,13 @@ def make_pairs(items, n, seed=0):
 def metrics_from_scores(scores, ys):
     s = np.array([-1.0 if v is None else v for v in scores])
     y = np.array(ys)
-    pred = s > C.NORMAL_THRESHOLD
+    pred = s >= C.NORMAL_THRESHOLD
     tp, fp = int(((pred == 1) & (y == 1)).sum()), int(((pred == 1) & (y == 0)).sum())
     fn, tn = int(((pred == 0) & (y == 1)).sum()), int(((pred == 0) & (y == 0)).sum())
     prec = tp / (tp + fp) if tp + fp else 0.0
     rec = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-    decisive = float(np.mean(np.where(y == 1, s >= C.AI_THRESHOLD, (s >= 0) & (s <= C.NORMAL_THRESHOLD))))
+    decisive = float(np.mean(np.where(y == 1, s >= (C.NORMAL_THRESHOLD if C.AI_THRESHOLD is None else C.AI_THRESHOLD), (s >= 0) & (s < C.NORMAL_THRESHOLD))))
     verdicts = [C.verdict(v) for v in scores]
     ternary = {}
     for name, cls in (("AI", 1), ("Normal", 0)):
